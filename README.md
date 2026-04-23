@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Invoice Request Platform
 
-## Getting Started
+Two-page workshop app: a business submits a request on `/`, then shares `/client/[id]` with the client to upload an invoice (PDF, JPG, PNG). Data lives in Supabase (PostgreSQL + Storage).
 
-First, run the development server:
+Stack: Next.js (App Router), TypeScript, Tailwind CSS, Supabase.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Getting started
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Copy environment variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   cp supabase/env.local.example .env.local
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project (**Settings → API Keys** → Publishable). Older projects can use `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead.
 
-## Learn More
+2. Install and run:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Open [http://localhost:3000](http://localhost:3000).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Supabase checklist
 
-## Deploy on Vercel
+SQL for the table, RLS policies, and Storage lives in **`supabase/migrations/001_workshop_schema.sql`**. Run it in the Supabase SQL editor (or apply with the Supabase CLI).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+For the app as written, the `invoices` bucket is **public** so `getPublicUrl` works for `file_url`. To use a private bucket instead, switch the code to signed URLs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Files are stored at `{request_id}/{filename}` inside the `invoices` bucket.
+
+See **`supabase/README.md`** for a short overview of that folder.
+
+## Project structure
+
+- `app/page.tsx` — business request form
+- `app/client/[id]/page.tsx` — client upload page
+- `lib/supabase/` — Supabase browser/client helpers (`createClient`, table & bucket names)
+- `supabase/` — migrations, env example (`supabase/env.local.example`)
+- `.env.local` — secrets at repo root (not committed)
+
+## Learn more
+
+- [Next.js documentation](https://nextjs.org/docs)
+- [Supabase documentation](https://supabase.com/docs)
